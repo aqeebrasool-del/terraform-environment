@@ -4,18 +4,13 @@ resource_group = {
     name     = "rg-dev"
     location = "West US"
   }
-    rg2 = {
-
-    name     = "rg-test2"
-    location = "West US"
-  }
 }
 
 
 virtual_network = {
   vnet1 = {
 
-    name                = "test-vnet1"
+    name                = "vnet-dev"
     location            = "West US"
     resource_group_name = "rg-dev"
     address_space       = ["10.0.0.0/16"]
@@ -28,20 +23,20 @@ subnets = {
   snet1 = {
     name                 = "frontend-subnet"
     resource_group_name  = "rg-dev"
-    virtual_network_name = "test-vnet1"
+    virtual_network_name = "vnet-dev"
     address_prefixes     = ["10.0.0.0/24"]
   }
 
   snet2 = {
     name                 = "backend-subnet"
     resource_group_name  = "rg-dev"
-    virtual_network_name = "test-vnet1"
+    virtual_network_name = "vnet-dev"
     address_prefixes     = ["10.0.1.0/24"]
   }
   snet3 = {
     name                 = "database-subnet"
     resource_group_name  = "rg-dev"
-    virtual_network_name = "test-vnet1"
+    virtual_network_name = "vnet-dev"
     address_prefixes     = ["10.0.2.0/24"]
   }
 }
@@ -64,6 +59,12 @@ public_ip = {
     allocation_method   = "Static"
 
   }
+  pip3 = {
+    name                = "database-pip"
+    resource_group_name = "rg-dev"
+    location            = "West US"
+    allocation_method   = "Static"
+  }
 }
 
 virtual_machine = {
@@ -74,14 +75,14 @@ virtual_machine = {
     ip_configuration_name           = "internal"
     private_ip_address_allocation   = "Dynamic"
     subnet_name                     = "frontend-subnet"
-    virtual_network_name            = "dev-vnet1"
+    virtual_network_name            = "vnet-dev"
     pip_name                        = "frontend-pip"
-    vm_name                         = "vm-001"
+    vm_name                         = "frontend-vm-001"
     size                            = "Standard_D2s_v3"
     admin_username                  = "devopsadminuser"
     admin_password                  = "Admin@12345"
-    disable_password_authentication = "false"
-  caching                         = "ReadWrite"
+    disable_password_authentication = false
+    caching                         = "ReadWrite"
     storage_account_type            = "Standard_LRS"
     publisher                       = "Canonical"
     offer                           = "0001-com-ubuntu-server-jammy"
@@ -95,13 +96,13 @@ virtual_machine = {
     ip_configuration_name           = "internal"
     private_ip_address_allocation   = "Dynamic"
     subnet_name                     = "backend-subnet"
-    virtual_network_name            = "dev-vnet1"
+    virtual_network_name            = "vnet-dev"
     pip_name                        = "backend-pip"
-    vm_name                         = "vm-002"
+    vm_name                         = "backend-vm-002"
     size                            = "Standard_D2s_v3"
     admin_username                  = "devopsadminuser"
     admin_password                  = "Admin@12345"
-    disable_password_authentication = "false"
+    disable_password_authentication = false
     caching                         = "ReadWrite"
     storage_account_type            = "Standard_LRS"
     publisher                       = "Canonical"
@@ -111,50 +112,71 @@ virtual_machine = {
 
 
   }
-}
-windows_virtual_machine = {
-  wvm1 = {
-    nic_name                        = "frontend-nic"
+
+  vm3 = {
+    nic_name                        = "database-nic"
     location                        = "West US"
     resource_group_name             = "rg-dev"
     ip_configuration_name           = "internal"
     private_ip_address_allocation   = "Dynamic"
-    subnet_name                     = "frontend-subnet"
-    virtual_network_name            = "dev-vnet1"
-    pip_name                        = "frontend-pip"
-    vm_name                         = "vm-001"
+    subnet_name                     = "database-subnet"
+    virtual_network_name            = "vnet-dev"
+    pip_name                        = "database-pip"
+    vm_name                         = "db-vm-001"
     size                            = "Standard_D2s_v3"
     admin_username                  = "devopsadminuser"
     admin_password                  = "Admin@12345"
+    disable_password_authentication = false
     caching                         = "ReadWrite"
     storage_account_type            = "Standard_LRS"
-    publisher                       = "MicrosoftWindowsServer"
-    offer                           = "WindowsServer"
-    sku                             = "2016-Datacenter"
+    publisher                       = "Canonical"
+    offer                           = "0001-com-ubuntu-server-jammy"
+    sku                             = "22_04-lts"
     version                         = "latest"
+  }
+}
+windows_virtual_machine = {
+  wvm1 = {
+    nic_name                      = "frontend-nic"
+    location                      = "West US"
+    resource_group_name           = "rg-dev"
+    ip_configuration_name         = "internal"
+    private_ip_address_allocation = "Dynamic"
+    subnet_name                   = "frontend-subnet"
+    virtual_network_name          = "vnet-dev"
+    pip_name                      = "frontend-pip"
+    vm_name                       = "window-vm-001"
+    size                          = "Standard_D2s_v3"
+    admin_username                = "devopsadminuser"
+    admin_password                = "Admin@12345"
+    caching                       = "ReadWrite"
+    storage_account_type          = "Standard_LRS"
+    publisher                     = "MicrosoftWindowsServer"
+    offer                         = "WindowsServer"
+    sku                           = "2016-Datacenter"
+    version                       = "latest"
 
 
   }
   wvm2 = {
-    nic_name                        = "backend-nic"
-    location                        = "West US"
-    resource_group_name             = "rg-dev"
-    ip_configuration_name           = "internal"
-    private_ip_address_allocation   = "Dynamic"
-    subnet_name                     = "backend-subnet"
-    virtual_network_name            = "dev-vnet1"
-    pip_name                        = "backend-pip"
-    vm_name                         = "vm-002"
-    size                            = "Standard_D2s_v3"
-    admin_username                  = "devopsadminuser"
-    admin_password                  = "Admin@12345"
-    caching                         = "ReadWrite"
-    caching                         = "ReadWrite"
-    storage_account_type            = "Standard_LRS"
-    publisher                       = "MicrosoftWindowsServer"
-    offer                           = "WindowsServer"
-    sku                             = "2016-Datacenter"
-    version                         = "latest"
-    
+    nic_name                      = "backend-nic"
+    location                      = "West US"
+    resource_group_name           = "rg-dev"
+    ip_configuration_name         = "internal"
+    private_ip_address_allocation = "Dynamic"
+    subnet_name                   = "backend-subnet"
+    virtual_network_name          = "vnet-dev"
+    pip_name                      = "backend-pip"
+    vm_name                       = "window-vm-002"
+    size                          = "Standard_D2s_v3"
+    admin_username                = "devopsadminuser"
+    admin_password                = "Admin@12345"
+    caching                       = "ReadWrite"
+    storage_account_type          = "Standard_LRS"
+    publisher                     = "MicrosoftWindowsServer"
+    offer                         = "WindowsServer"
+    sku                           = "2016-Datacenter"
+    version                       = "latest"
+
   }
 }
