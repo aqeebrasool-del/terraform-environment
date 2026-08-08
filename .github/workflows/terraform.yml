@@ -39,18 +39,8 @@ jobs:
       with:
         creds: ${{ secrets.AZURE_CREDENTIALS }}
 
-    - name: Terraform Init
-      run: terraform init
-
     - name: Terraform Format Check
       run: terraform fmt -check -recursive
 
     - name: Terraform Validate
       run: terraform validate
-
-    - name: Terraform Plan
-      run: terraform plan -var-file="terraform.tfvars" -out=tfplan
-
-    - name: Terraform Apply
-      if: github.ref == 'refs/heads/main'
-      run: terraform apply -auto-approve tfplan
